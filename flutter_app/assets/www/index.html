@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+  <title>OMR Manager - Academic Precision Grading System</title>
+  
+  <!-- PWA & Mobile Meta Tags -->
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#1e3a8a"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link rel="icon" type="image/png" href="icon-192.png"/>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1e3a8a",
+            "primary-container": "#2563eb",
+            "primary-fixed": "#dbeafe",
+            "primary-fixed-dim": "#bfdbfe",
+            "secondary": "#006c4a",
+            "secondary-container": "#82f5c1",
+            "secondary-fixed": "#85f8c4",
+            "accent-red": "#dc2626",
+            "accent-red-bg": "#fee2e2",
+            "surface": "#f8fafc",
+            "surface-dim": "#cbd5e1",
+            "surface-bright": "#f8fafc",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f5f9",
+            "surface-container": "#e2e8f0",
+            "surface-container-high": "#cbd5e1",
+            "surface-container-highest": "#94a3b8",
+            "on-surface": "#0f172a",
+            "on-surface-variant": "#475569",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#dbeafe",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#00714e",
+            "outline": "#64748b",
+            "outline-variant": "#cbd5e1",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "tertiary": "#684000",
+            "tertiary-container": "#ffd4a4"
+          },
+          fontFamily: {
+            sans: ['Hanken Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          spacing: {
+            'touch-target-min': '48px',
+            'container-margin': '20px'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col font-sans selection:bg-primary-container selection:text-white">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="w-full top-0 sticky shadow-sm bg-surface-container-lowest/95 backdrop-blur-md z-50 border-b border-outline-variant/40">
+    <div class="flex items-center justify-between px-container-margin h-14 max-w-7xl mx-auto w-full">
+      <!-- Brand Logo / Home Button -->
+      <button id="btn-header-home" class="flex items-center gap-2.5 text-left hover:opacity-90 active:scale-95 transition-transform" title="Return to Dashboard">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-container flex flex-col items-center justify-center text-white shadow-md font-black border border-white/20">
+          <span class="text-[11px] leading-tight font-extrabold text-accent-red-bg tracking-tighter">NDC</span>
+          <span class="text-[9px] leading-tight font-mono text-white/90 font-bold">OMR</span>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-primary tracking-tight leading-none flex items-center gap-1.5">
+            OMR Manager
+            <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 bg-accent-red-bg text-accent-red rounded font-extrabold border border-accent-red/30">NDC Edition</span>
+          </h1>
+          <p class="text-[11px] font-mono text-on-surface-variant" id="app-batch-subtitle">No Active Batch</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-server-settings" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-high text-on-surface text-xs font-mono font-medium hover:bg-surface-container-highest transition-colors" title="Server IP Settings">
+          <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+          <span class="material-symbols-outlined text-[15px]">wifi</span>
+          <span id="server-status-text" class="hidden sm:inline">192.168.0.100:8000</span>
+        </button>
+        <button id="btn-nav-home" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-mono font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[16px]">home</span>
+          <span>Home</span>
+        </button>
+        <a href="/api/download-apk" id="btn-header-apk" class="apk-download-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-mono font-bold hover:opacity-90 transition-opacity" title="Download Android APK">
+          <span class="material-symbols-outlined text-[16px]">android</span>
+          <span>APK</span>
+        </a>
+        <button id="btn-quick-demo" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-fixed text-primary text-xs font-mono font-semibold hover:bg-primary hover:text-white transition-colors">
+          <span class="material-symbols-outlined text-[16px]">play_circle</span>
+          <span>1-Click Demo</span>
+        </button>
+        <button id="btn-open-sheet-generator" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-primary text-xs font-mono font-semibold hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-[16px]">print</span>
+          <span class="hidden md:inline">Print Sheets</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-5xl mx-auto w-full px-container-margin py-6 pb-28">
+
+    <!-- ================= VIEW 1: DASHBOARD ================= -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-primary via-primary-container to-blue-800 text-white rounded-2xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+        <div class="relative z-10 max-w-xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-mono tracking-wide mb-3 border border-white/20">
+            <span class="w-2 h-2 rounded-full bg-accent-red animate-ping"></span>
+            <span>NDC Academic Assessment System</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2 leading-tight">Instant OMR Grading & Answer Key Manager</h2>
+          <p class="text-primary-fixed text-sm sm:text-base mb-6 leading-relaxed">
+            Grade exam bubble sheets with mobile camera precision. Instant perspective warp correction, live mistake analysis, and styled Excel rosters.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button id="btn-dash-new-batch" class="px-5 py-2.5 rounded-full bg-white text-primary font-bold text-sm shadow-md hover:bg-surface-container-lowest active:scale-95 transition-all flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">add_circle</span>
+              <span>Start New Batch</span>
+            </button>
+            <a href="/api/download-apk" id="btn-dash-apk" class="apk-download-btn px-4 py-2.5 rounded-full bg-accent-red text-white font-mono text-xs font-bold hover:bg-red-700 active:scale-95 transition-all flex items-center gap-1.5 shadow-md">
+              <span class="material-symbols-outlined text-[18px]">android</span>
+              <span>Download Android APK</span>
+            </a>
+            <button id="btn-dash-demo" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-semibold backdrop-blur-sm border border-white/20 active:scale-95 transition-all flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">bolt</span>
+              <span>Try Interactive Demo</span>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Decorative circles -->
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      </div>
+
+      <!-- Quick KPI Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-mono text-on-surface-variant uppercase">Graded Batches</p>
+          <p class="text-2xl font-extrabold text-primary mt-1" id="stat-total-batches">0</p>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-mono text-on-surface-variant uppercase">Papers Evaluated</p>
+          <p class="text-2xl font-extrabold text-secondary mt-1" id="stat-total-papers">0</p>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-mono text-on-surface-variant uppercase">Average Score</p>
+          <p class="text-2xl font-extrabold text-on-surface mt-1" id="stat-avg-score">--</p>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-mono text-on-surface-variant uppercase">CV Engine Speed</p>
+          <p class="text-2xl font-extrabold text-primary-container mt-1 font-mono">~45ms</p>
+        </div>
+      </div>
+
+      <!-- Batches List Section -->
+      <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-bold text-lg text-on-surface">Recent Grading Batches</h3>
+            <p class="text-xs text-on-surface-variant">Review previous results or resume scanning</p>
+          </div>
+          <button id="btn-refresh-batches" class="p-2 text-on-surface-variant hover:text-primary rounded-full hover:bg-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-[20px]">refresh</span>
+          </button>
+        </div>
+
+        <div id="batches-container" class="space-y-3">
+          <div class="text-center py-10 text-on-surface-variant">
+            <span class="material-symbols-outlined text-4xl text-outline-variant mb-2">inventory_2</span>
+            <p class="text-sm font-medium">No grading batches found yet.</p>
+            <p class="text-xs mt-1">Click "Start New Batch" or "Try Interactive Demo" to get started.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: STEP 1 - SETUP BATCH ================= -->
+    <section id="view-setup" class="hidden space-y-6">
+      <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-mono text-primary font-semibold mb-1">
+            <span class="material-symbols-outlined text-[16px]">adjust</span>
+            <span>Step 1 of 3</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-on-surface">New Grading Session</h2>
+        </div>
+        <button class="btn-cancel-to-dash text-xs font-mono text-on-surface-variant hover:text-error px-3 py-1.5 rounded-lg border border-outline-variant/40">
+          Cancel
+        </button>
+      </div>
+
+      <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6 shadow-sm max-w-2xl mx-auto space-y-5">
+        <div>
+          <label class="block text-xs font-mono text-on-surface uppercase mb-1.5" for="input-batch-name">
+            Exam / Batch Title *
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-on-surface-variant">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </span>
+            <input type="text" id="input-batch-name" class="block w-full pl-10 pr-3 py-2.5 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm" placeholder="e.g., Class 10 Physics Midterm" value="Class 10 Physics Midterm" required/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono text-on-surface uppercase mb-1.5" for="input-subject">
+              Subject
+            </label>
+            <input type="text" id="input-subject" class="block w-full px-3 py-2.5 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm" placeholder="e.g., Physics" value="Physics"/>
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-on-surface uppercase mb-1.5" for="input-class">
+              Class / Section
+            </label>
+            <input type="text" id="input-class" class="block w-full px-3 py-2.5 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm" placeholder="e.g., Grade 10 - Section A" value="Grade 10-A"/>
+          </div>
+        </div>
+
+        <!-- Question Grid Parameters -->
+        <div class="pt-4 border-t border-outline-variant/30 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-mono uppercase text-on-surface-variant font-semibold">OMR Sheet Configuration</h4>
+            <span class="text-[11px] font-mono text-primary font-bold">Custom & Auto-Detect</span>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-mono text-on-surface mb-1" for="input-num-questions">
+                Total Questions (Type or Pick) *
+              </label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="input-num-questions" min="1" max="100" value="25" class="w-full px-3 py-2.5 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm font-mono font-bold text-primary" placeholder="e.g. 25, 40, 50, 100"/>
+              </div>
+              <!-- Quick Preset Chips -->
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-surface-container hover:bg-primary hover:text-white" data-q="10">10</button>
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-surface-container hover:bg-primary hover:text-white" data-q="20">20</button>
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-primary text-white font-bold" data-q="25">25</button>
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-surface-container hover:bg-primary hover:text-white" data-q="30">30</button>
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-surface-container hover:bg-primary hover:text-white" data-q="40">40</button>
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-surface-container hover:bg-primary hover:text-white" data-q="50">50</button>
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-surface-container hover:bg-primary hover:text-white" data-q="75">75</button>
+                <button type="button" class="btn-q-preset px-2 py-0.5 text-[10px] font-mono rounded bg-surface-container hover:bg-primary hover:text-white" data-q="100">100</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-on-surface mb-1">Column Layout</label>
+              <select id="select-column-layout" class="w-full px-3 py-2.5 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm font-mono">
+                <option value="auto" selected>Auto Columns (Based on Questions)</option>
+                <option value="1">1 Column (Standard 1-25)</option>
+                <option value="2">2 Columns (Standard 1-50)</option>
+                <option value="3">3 Columns (Standard 1-75)</option>
+                <option value="4">4 Columns (Standard 1-100)</option>
+              </select>
+              <div class="mt-1.5">
+                <label class="block text-xs font-mono text-on-surface mb-1">Choices per Question</label>
+                <select id="select-choices-per-q" class="w-full px-3 py-2 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm font-mono">
+                  <option value="4" selected>4 Options (A, B, C, D)</option>
+                  <option value="5">5 Options (A, B, C, D, E)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-primary-fixed/40 border border-primary/20 text-[11px] font-mono text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+            <span>Tip: You can type any question count, or scan your Master Copy in Step 2 to auto-detect and fix the question count automatically.</span>
+          </div>
+
+          <!-- Marking Scheme -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-mono text-on-surface mb-1">Marks per Correct (+)</label>
+              <input type="number" step="0.5" id="input-points-correct" class="w-full px-3 py-2.5 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm font-mono" value="1.0"/>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-on-surface mb-1">Negative Marking per Wrong (-)</label>
+              <select id="select-negative-points" class="w-full px-3 py-2.5 rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary text-sm font-mono">
+                <option value="0.0" selected>0 (No Negative Marking)</option>
+                <option value="0.25">-0.25 (1/4 Mark Deduction)</option>
+                <option value="0.33">-0.33 (1/3 Mark Deduction)</option>
+                <option value="0.5">-0.5 (Half Mark Deduction)</option>
+                <option value="1.0">-1.0 (Full Mark Deduction)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button id="btn-proceed-to-master" class="w-full h-12 bg-primary text-white rounded-full font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-md">
+            <span>Proceed to Step 2: Scan Master Key</span>
+            <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: STEP 2 - MASTER KEY ================= -->
+    <section id="view-master-key" class="hidden space-y-5">
+      <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-mono text-primary font-semibold mb-1">
+            <span class="material-symbols-outlined text-[16px]">adjust</span>
+            <span>Step 2 of 3</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-on-surface">Set Master Answer Key</h2>
+          <p class="text-xs text-on-surface-variant font-mono" id="master-key-batch-name">Batch: Class 10 Physics Midterm</p>
+        </div>
+        <button class="btn-cancel-to-dash text-xs font-mono text-on-surface-variant hover:text-error px-3 py-1.5 rounded-lg border border-outline-variant/40">
+          Back
+        </button>
+      </div>
+
+      <!-- Mode Selector Tabs for Step 2 -->
+      <div class="flex items-center gap-2 p-1.5 bg-surface-container rounded-2xl border border-outline-variant/40">
+        <button id="tab-btn-master-scan" type="button" class="flex-1 py-2.5 rounded-xl font-mono text-xs font-bold bg-white text-primary shadow-sm flex items-center justify-center gap-2 transition-all">
+          <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+          <span>1. Scan Master Sheet</span>
+        </button>
+        <button id="tab-btn-master-edit" type="button" class="flex-1 py-2.5 rounded-xl font-mono text-xs font-bold text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-2 transition-all">
+          <span class="material-symbols-outlined text-[18px]">edit_note</span>
+          <span>2. Answer Key Matrix (<span id="master-active-count" class="text-accent-red font-bold">0 Active</span>)</span>
+        </button>
+      </div>
+
+      <!-- Tab Content 1: Camera & Upload Scanner -->
+      <div id="master-tab-content-scan" class="space-y-4">
+        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-on-surface flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-primary text-[18px]">photo_camera</span>
+              <span>Camera & File Scanner</span>
+            </h3>
+            <button id="btn-load-sample-master" class="text-xs font-mono text-accent-red font-bold hover:underline flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">auto_fix_high</span>
+              <span>Load Preset 25-Q Key</span>
+            </button>
+          </div>
+
+          <!-- Master Camera Viewfinder -->
+          <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center border-2 border-dashed border-outline-variant">
+            <video id="master-camera-stream" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+            <canvas id="master-camera-canvas" class="hidden"></canvas>
+            
+            <!-- Placeholder Graphic -->
+            <div id="master-camera-placeholder" class="flex flex-col items-center justify-center p-6 text-center text-slate-400">
+              <span class="material-symbols-outlined text-5xl text-slate-500 mb-2">document_scanner</span>
+              <p class="text-xs font-mono font-medium">Position master answer key sheet within camera frame</p>
+              <p class="text-[11px] text-slate-500 mt-1">Or upload a photo directly below</p>
+            </div>
+
+            <!-- Viewfinder Brackets -->
+            <div class="viewfinder-bracket top-4 left-4 border-t-4 border-l-4 rounded-tl-lg"></div>
+            <div class="viewfinder-bracket top-4 right-4 border-t-4 border-r-4 rounded-tr-lg"></div>
+            <div class="viewfinder-bracket bottom-4 left-4 border-b-4 border-l-4 rounded-bl-lg"></div>
+            <div class="viewfinder-bracket bottom-4 right-4 border-b-4 border-r-4 rounded-br-lg"></div>
+          </div>
+
+          <!-- Action Controls -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button id="btn-start-master-camera" type="button" class="flex-1 py-3 rounded-xl bg-surface-container text-primary font-mono text-xs font-bold hover:bg-surface-container-high transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">videocam</span>
+              <span>Start Camera</span>
+            </button>
+            <button id="btn-capture-master-sheet" type="button" class="flex-1 py-3 rounded-xl bg-primary text-white font-mono text-xs font-bold hover:bg-primary-container transition-all flex items-center justify-center gap-2 hidden shadow-md">
+              <span class="material-symbols-outlined text-[20px]">photo_camera</span>
+              <span>Snap & Recognize Key</span>
+            </button>
+            <label class="flex-1 py-3 rounded-xl border-2 border-outline-variant/60 text-on-surface font-mono text-xs font-bold hover:bg-surface-container-low transition-all flex items-center justify-center gap-2 cursor-pointer text-center">
+              <span class="material-symbols-outlined text-[20px] text-primary">upload_file</span>
+              <span>Upload Master Photo</span>
+              <input type="file" id="input-upload-master-file" accept="image/*" class="hidden"/>
+            </label>
+          </div>
+        </div>
+      </div>
+
+          <!-- Dynamic Auto-Fix & Notification Banner -->
+          <div id="master-autofix-banner" class="hidden p-3 rounded-xl bg-secondary-container text-on-secondary-container font-mono text-xs flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">auto_fix_high</span>
+              <span id="master-autofix-msg">Auto-Calibrated: 25 marked questions detected on master sheet.</span>
+            </div>
+            <button type="button" id="btn-dismiss-autofix" class="text-xs px-2 py-0.5 rounded bg-white/40 hover:bg-white/60 font-bold">Got it</button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant/30 pb-3">
+            <div>
+              <h3 class="font-bold text-base text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">edit_note</span>
+                <span>Answer Key Matrix Editor</span>
+              </h3>
+              <p class="text-xs text-on-surface-variant mt-0.5">Tap any bubble to set correct answer, or adjust total questions below</p>
+            </div>
+
+            <!-- Quick Action Preset Buttons & Dynamic Question +/- -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-add-question-row" type="button" class="px-2.5 py-1 text-[11px] font-mono font-bold bg-primary text-white rounded-lg hover:bg-primary-container transition-colors flex items-center gap-0.5" title="Add another question row">
+                <span class="material-symbols-outlined text-[13px]">add</span>
+                <span>Add Q</span>
+              </button>
+              <button id="btn-remove-question-row" type="button" class="px-2.5 py-1 text-[11px] font-mono font-bold bg-surface-container text-on-surface rounded-lg hover:bg-surface-container-high transition-colors flex items-center gap-0.5" title="Remove last question row">
+                <span class="material-symbols-outlined text-[13px]">remove</span>
+                <span>Del Q</span>
+              </button>
+              <span class="w-px h-4 bg-outline-variant/50 mx-1"></span>
+              <button id="btn-fill-all-a" type="button" class="px-2 py-1 text-[11px] font-mono font-bold bg-surface-container rounded-lg hover:bg-primary hover:text-white transition-colors">All A</button>
+              <button id="btn-fill-all-b" type="button" class="px-2 py-1 text-[11px] font-mono font-bold bg-surface-container rounded-lg hover:bg-primary hover:text-white transition-colors">All B</button>
+              <button id="btn-fill-all-c" type="button" class="px-2 py-1 text-[11px] font-mono font-bold bg-surface-container rounded-lg hover:bg-primary hover:text-white transition-colors">All C</button>
+              <button id="btn-fill-all-d" type="button" class="px-2 py-1 text-[11px] font-mono font-bold bg-surface-container rounded-lg hover:bg-primary hover:text-white transition-colors">All D</button>
+              <button id="btn-clear-master-key" type="button" class="px-2 py-1 text-[11px] font-mono font-bold text-accent-red bg-accent-red-bg rounded-lg hover:bg-red-200 transition-colors">Clear</button>
+            </div>
+          </div>
+
+          <!-- Bubble Grid Interactive Matrix Container -->
+          <div id="master-bubble-grid" class="max-h-[480px] overflow-y-auto pr-2 space-y-2.5 divide-y divide-outline-variant/20">
+            <!-- Dynamically generated question rows -->
+          </div>
+
+          <!-- Bottom Action Buttons -->
+          <div class="pt-3 border-t border-outline-variant/30 flex flex-col sm:flex-row gap-3">
+            <button id="btn-switch-to-scanner" type="button" class="px-4 py-3 rounded-xl border border-outline-variant text-on-surface font-mono text-xs font-bold hover:bg-surface-container-low transition-colors flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+              <span>Scan Again with Camera</span>
+            </button>
+            <button id="btn-confirm-master-key" type="button" class="flex-1 py-3.5 bg-primary text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-md">
+              <span>Confirm Master Key & Start Grading</span>
+              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= VIEW 4: STEP 3 - FAST SCANNER & GRADING ================= -->
+    <section id="view-scanner" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-outline-variant/30 gap-2">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-mono text-secondary font-semibold mb-1">
+            <span class="material-symbols-outlined text-[16px]">adjust</span>
+            <span>Step 3 of 3: Live Scanner</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-on-surface flex items-center gap-2">
+            <span>Student Sheet Grading</span>
+            <span class="text-xs font-mono bg-surface-container px-2 py-0.5 rounded-full text-primary" id="scanner-batch-badge">Batch</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-view-batch-results" class="px-4 py-2 bg-surface-container text-primary font-mono text-xs font-bold rounded-lg hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">analytics</span>
+            <span>Finish Batch (<span id="batch-student-count">0</span> Graded)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Camera Viewfinder / Scanner -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-4 shadow-sm space-y-3">
+            
+            <!-- Scanner Mode Switchers -->
+            <div class="flex items-center justify-between text-xs font-mono">
+              <div class="flex items-center gap-2">
+                <button id="toggle-continuous-mode" class="px-2.5 py-1 rounded-full border border-outline-variant text-on-surface-variant font-semibold flex items-center gap-1 transition-all">
+                  <span class="material-symbols-outlined text-[14px]">autorenew</span>
+                  <span>Continuous: <b id="continuous-label">OFF</b></span>
+                </button>
+                <button id="toggle-audio-feedback" class="p-1 rounded-full text-on-surface-variant hover:text-primary">
+                  <span class="material-symbols-outlined text-[18px]">volume_up</span>
+                </button>
+              </div>
+
+              <!-- Quick Demo Single student trigger -->
+              <button id="btn-demo-grade-student" class="text-primary hover:underline text-xs flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">touch_app</span>
+                <span>Test Demo Sheet</span>
+              </button>
+            </div>
+
+            <!-- Viewfinder Box -->
+            <div class="relative w-full aspect-[3/4] max-h-[460px] bg-black rounded-xl overflow-hidden flex items-center justify-center border-2 border-primary/40 shadow-inner">
+              <video id="student-camera-stream" autoplay playsinline class="w-full h-full object-cover"></video>
+              <canvas id="student-camera-canvas" class="hidden"></canvas>
+
+              <!-- Laser scan line animation -->
+              <div id="scan-laser" class="scan-laser-line hidden"></div>
+
+              <!-- Corner Alignment Brackets -->
+              <div id="bracket-tl" class="viewfinder-bracket top-4 left-4 border-t-4 border-l-4 rounded-tl-lg"></div>
+              <div id="bracket-tr" class="viewfinder-bracket top-4 right-4 border-t-4 border-r-4 rounded-tr-lg"></div>
+              <div id="bracket-bl" class="viewfinder-bracket bottom-4 left-4 border-b-4 border-l-4 rounded-bl-lg"></div>
+              <div id="bracket-br" class="viewfinder-bracket bottom-4 right-4 border-b-4 border-r-4 rounded-br-lg"></div>
+
+              <!-- Scan feedback HUD overlay -->
+              <div id="scan-hud-msg" class="absolute bottom-4 inset-x-4 bg-black/60 backdrop-blur-md text-white text-xs font-mono text-center py-2 px-3 rounded-lg pointer-events-none">
+                Align student sheet within frame
+              </div>
+            </div>
+
+            <!-- Camera Controls & Dropzone -->
+            <div class="flex gap-2">
+              <button id="btn-snap-grade" class="flex-1 h-12 bg-primary text-white rounded-full font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-md">
+                <span class="material-symbols-outlined text-[20px]">center_focus_strong</span>
+                <span>Capture & Grade</span>
+              </button>
+              
+              <label class="px-4 h-12 border border-outline-variant/60 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer text-xs font-mono font-semibold" title="Upload Single Photo from Gallery">
+                <span class="material-symbols-outlined text-[20px] text-primary">photo_library</span>
+                <span class="ml-1 hidden sm:inline">Gallery</span>
+                <input type="file" id="input-upload-student-file" accept="image/*" class="hidden"/>
+              </label>
+
+              <label class="px-4 h-12 bg-surface-container rounded-full flex items-center justify-center text-primary hover:bg-surface-container-high transition-colors cursor-pointer text-xs font-mono font-bold shadow-sm" title="Batch Upload Multiple Student Photos from Gallery">
+                <span class="material-symbols-outlined text-[20px] text-accent-red">collections</span>
+                <span class="ml-1 hidden sm:inline">Batch Photos</span>
+                <input type="file" id="input-batch-upload-files" accept="image/*" multiple class="hidden"/>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Real-Time Scorecard Bento & Mistake Breakdown -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Scorecard Card (Level 1 Elevation) -->
+          <div id="scorecard-empty-state" class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-8 shadow-sm text-center py-16 text-on-surface-variant">
+            <span class="material-symbols-outlined text-5xl text-outline-variant mb-2">assignment_turned_in</span>
+            <h4 class="font-bold text-base text-on-surface mb-1">Ready for First Student</h4>
+            <p class="text-xs max-w-xs mx-auto">Position sheet in camera frame or tap <b>Gallery / Batch Photos</b> to grade images from phone.</p>
+          </div>
+
+          <div id="scorecard-content" class="hidden space-y-4">
+            <!-- Header Scorecard Bento -->
+            <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-5 shadow-sm relative overflow-hidden">
+              <div id="scorecard-status-bar" class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
+              
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono uppercase text-on-surface-variant">Student Roll / ID</span>
+                    <button id="btn-edit-roll" class="text-on-surface-variant hover:text-primary" title="Edit Student Name / Roll (Any Language)">
+                      <span class="material-symbols-outlined text-[14px]">edit</span>
+                    </button>
+                  </div>
+                  <h3 class="text-xl font-extrabold text-on-surface font-mono" id="scorecard-student-id">Script #101</h3>
+                  <p class="text-[11px] font-mono text-primary font-bold hidden" id="scorecard-student-name"></p>
+                </div>
+
+                <!-- Big Score Banner -->
+                <div class="text-right bg-surface-container-low rounded-xl px-4 py-2">
+                  <div class="flex items-baseline justify-end gap-1">
+                    <span class="text-3xl font-extrabold text-primary font-mono" id="scorecard-scored-marks">24</span>
+                    <span class="text-xs font-mono text-outline" id="scorecard-max-marks">/ 25</span>
+                  </div>
+                  <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                    <span class="text-xs font-mono font-bold text-secondary" id="scorecard-percentage">96%</span>
+                    <span id="scorecard-pass-pill" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-secondary-container text-on-secondary-container font-bold">PASS</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visual Handwritten Student Header Crop -->
+              <div id="scorecard-header-crop-box" class="hidden mt-3 pt-2.5 border-t border-outline-variant/20">
+                <div class="flex items-center justify-between text-[10px] font-mono text-on-surface-variant mb-1">
+                  <span>Handwritten Header (Any Language):</span>
+                  <button id="btn-edit-name-prompt" class="text-primary hover:underline flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[11px]">edit</span>
+                    <span>Set Name/Roll</span>
+                  </button>
+                </div>
+                <img id="scorecard-header-crop-img" src="" alt="Student Header" class="w-full h-auto max-h-16 object-contain rounded bg-white border border-outline-variant/30"/>
+              </div>
+                </div>
+              </div>
+
+              <!-- Quick Metrics Grid -->
+              <div class="grid grid-cols-3 gap-2 pt-4 mt-3 border-t border-outline-variant/20 text-center">
+                <div class="p-2 rounded-lg bg-surface">
+                  <p class="text-[10px] font-mono uppercase text-on-surface-variant">Correct</p>
+                  <p class="text-sm font-bold text-secondary font-mono" id="scorecard-correct-count">24</p>
+                </div>
+                <div class="p-2 rounded-lg bg-surface">
+                  <p class="text-[10px] font-mono uppercase text-on-surface-variant">Mistakes</p>
+                  <p class="text-sm font-bold text-error font-mono" id="scorecard-wrong-count">1</p>
+                </div>
+                <div class="p-2 rounded-lg bg-surface">
+                  <p class="text-[10px] font-mono uppercase text-on-surface-variant">Blank</p>
+                  <p class="text-sm font-bold text-outline font-mono" id="scorecard-blank-count">0</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- View Visual CV Overlay Button -->
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-mono text-on-surface-variant font-semibold">Evaluation Details</span>
+              <button id="btn-toggle-overlay-img" class="text-xs font-mono text-primary hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">visibility</span>
+                <span id="overlay-toggle-text">Show CV Overlay Image</span>
+              </button>
+            </div>
+
+            <!-- Overlay Image Modal/Box -->
+            <div id="cv-overlay-box" class="hidden bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-3 shadow-sm">
+              <p class="text-xs font-mono text-on-surface-variant mb-2">Computer Vision Bubble Overlay:</p>
+              <img id="cv-overlay-img" src="" alt="CV Overlay" class="w-full rounded-lg border border-outline-variant/30 max-h-[280px] object-contain bg-black"/>
+            </div>
+
+            <!-- Mistake List Review -->
+            <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-4 shadow-sm space-y-3">
+              <h4 class="font-bold text-xs font-mono uppercase text-on-surface flex items-center justify-between">
+                <span>Mistake Review</span>
+                <span class="text-error font-mono text-[11px]" id="mistake-badge">1 Incorrect</span>
+              </h4>
+
+              <div id="mistake-list-container" class="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                <!-- Dynamically populated mistake cards -->
+              </div>
+            </div>
+
+            <!-- Next Scan Actions -->
+            <div class="pt-2 flex gap-2">
+              <button id="btn-next-scan" class="flex-1 h-11 bg-primary text-white rounded-full font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-md">
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <span>Next Student Scan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 5: STEP 4 - BATCH COMPLETED & ANALYTICS ================= -->
+    <section id="view-results" class="hidden space-y-6">
+      <!-- Top Navigation & Return to Dashboard Bar -->
+      <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+        <button id="btn-results-back-dash" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-mono text-xs font-bold transition-all active:scale-95 shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span>Return to Dashboard</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-mono">
+            <span class="material-symbols-outlined text-[14px]">schedule</span>
+            <span>Retained 30 Days</span>
+          </span>
+          <button id="btn-results-new-batch" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low font-mono text-xs font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">add_circle</span>
+            <span>New Batch</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Celebration Header Banner -->
+      <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 sm:p-8 shadow-sm text-center relative overflow-hidden">
+        <div class="w-16 h-16 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center mx-auto mb-3 shadow-sm">
+          <span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface mb-1">Grading Batch Completed!</h2>
+        <p class="text-xs sm:text-sm text-on-surface-variant font-mono" id="results-batch-subtitle">Class 10 Physics Midterm</p>
+        
+        <!-- Batch KPI Bento -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 text-left max-w-3xl mx-auto">
+          <div class="p-3 bg-surface rounded-xl border border-outline-variant/20">
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant">Total Graded</span>
+            <p class="text-2xl font-extrabold text-primary font-mono mt-0.5" id="res-total-graded">0</p>
+          </div>
+          <div class="p-3 bg-surface rounded-xl border border-outline-variant/20">
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant">Class Average</span>
+            <p class="text-2xl font-extrabold text-secondary font-mono mt-0.5" id="res-avg-score">0%</p>
+          </div>
+          <div class="p-3 bg-surface rounded-xl border border-outline-variant/20">
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant">Highest Score</span>
+            <p class="text-2xl font-extrabold text-on-surface font-mono mt-0.5" id="res-high-score">0</p>
+          </div>
+          <div class="p-3 bg-surface rounded-xl border border-outline-variant/20">
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant">Pass Rate</span>
+            <p class="text-2xl font-extrabold text-primary-container font-mono mt-0.5" id="res-pass-rate">0%</p>
+          </div>
+        </div>
+
+        <!-- Export & Navigation Action Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 mt-6">
+          <button id="btn-export-excel" class="px-5 py-2.5 rounded-full bg-secondary text-white font-bold text-sm shadow-md hover:bg-secondary/90 active:scale-95 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">table_chart</span>
+            <span>Download Excel (.xlsx)</span>
+          </button>
+          <button id="btn-export-csv" class="px-5 py-2.5 rounded-full bg-primary text-white font-bold text-sm shadow-md hover:bg-primary-container active:scale-95 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">download</span>
+            <span>Export CSV Spreadsheet</span>
+          </button>
+          <button id="btn-view-sheet-gallery" class="px-4 py-2.5 rounded-full bg-surface-container text-primary font-mono text-xs font-bold hover:bg-surface-container-high active:scale-95 transition-all flex items-center gap-2 shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">photo_library</span>
+            <span>View Stored Script Photos (<span id="gallery-photo-count">0</span>)</span>
+          </button>
+          <button id="btn-resume-batch-scanning" class="px-4 py-2.5 rounded-full border border-outline-variant text-on-surface font-mono text-xs font-semibold hover:bg-surface-container-low active:scale-95 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">add_a_photo</span>
+            <span>Scan More</span>
+          </button>
+          <button id="btn-instant-delete-batch" class="px-4 py-2.5 rounded-full bg-accent-red-bg text-accent-red hover:bg-red-200 font-mono text-xs font-bold active:scale-95 transition-all flex items-center gap-1.5 border border-accent-red/30">
+            <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+            <span>Instant Delete Project</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Item Analysis / Question Difficulty Heatmap -->
+      <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base text-on-surface">Item Analysis & Question Difficulty</h3>
+            <p class="text-xs text-on-surface-variant">Identify challenging concepts and questions where students struggled</p>
+          </div>
+        </div>
+        <div id="item-analysis-heatmap" class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+          <!-- Question difficulty pills -->
+        </div>
+      </div>
+
+      <!-- Student Leaderboard & Roster -->
+      <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-base text-on-surface">Student Roster & Graded Scripts</h3>
+            <p class="text-xs text-on-surface-variant">Click any student row to inspect their scanned sheet photo and scorecard</p>
+          </div>
+          <div class="w-full sm:w-64">
+            <input type="text" id="input-search-roster" placeholder="Search roll no..." class="w-full px-3 py-1.5 text-xs rounded-lg border-outline-variant/50 focus:ring-primary focus:border-primary font-mono"/>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-surface text-on-surface-variant uppercase font-mono border-b border-outline-variant/30">
+              <tr>
+                <th class="py-2.5 px-3">Rank</th>
+                <th class="py-2.5 px-3">Student Info & Header</th>
+                <th class="py-2.5 px-3">Score</th>
+                <th class="py-2.5 px-3">Percentage</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Mistakes</th>
+                <th class="py-2.5 px-3 text-right">Script Photo</th>
+              </tr>
+            </thead>
+            <tbody id="roster-table-body" class="divide-y divide-outline-variant/20 font-mono">
+              <!-- Dynamically populated table rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL: PRINTABLE SHEET GENERATOR ================= -->
+  <div id="modal-sheet-generator" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant/30">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[24px]">print</span>
+          <h3 class="font-bold text-lg text-on-surface">Printable OMR Sheet Generator</h3>
+        </div>
+        <button id="btn-close-sheet-modal" class="text-on-surface-variant hover:text-error p-1 rounded-full">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-mono text-on-surface mb-1">Sheet Exam Title</label>
+            <input type="text" id="print-sheet-title" value="Class 10 Physics Midterm" class="w-full px-3 py-2 rounded-lg border-outline-variant/50 text-xs font-mono"/>
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-on-surface mb-1">Questions Template</label>
+            <select id="print-sheet-questions" class="w-full px-3 py-2 rounded-lg border-outline-variant/50 text-xs font-mono">
+              <option value="25" selected>25 Questions (1-Column A4)</option>
+              <option value="50">50 Questions (2-Column A4)</option>
+              <option value="100">100 Questions (4-Column A4)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sheet Preview Container -->
+        <div class="border border-outline-variant/40 rounded-xl p-2 bg-surface flex items-center justify-center max-h-[320px] overflow-hidden">
+          <img id="print-sheet-preview-img" src="/api/generate-omr-sheet?title=Class%2010%20Physics%20Midterm&num_questions=25" alt="OMR Sheet Preview" class="max-h-[300px] object-contain rounded shadow-sm"/>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button id="btn-download-sheet-png" class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface font-mono text-xs font-semibold hover:bg-surface-container-low transition-colors">
+          Download PNG
+        </button>
+        <button id="btn-trigger-print" class="px-5 py-2 rounded-lg bg-primary text-white font-mono text-xs font-bold hover:bg-primary-container transition-colors flex items-center gap-1.5 shadow-md">
+          <span class="material-symbols-outlined text-[16px]">print</span>
+          <span>Print Blank Forms</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BATCH PHOTO PROCESSING PROGRESS ================= -->
+  <div id="modal-batch-progress" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-outline-variant/30 text-center animate-in fade-in zoom-in duration-200">
+      <div class="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto animate-spin">
+        <span class="material-symbols-outlined text-3xl">autorenew</span>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-on-surface">Grading Photos from Gallery</h3>
+        <p class="text-xs text-on-surface-variant font-mono mt-1" id="batch-progress-status">Processing sheet 1 of 10...</p>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="w-full bg-surface-container-high rounded-full h-3 overflow-hidden">
+        <div id="batch-progress-bar" class="bg-primary h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+      </div>
+
+      <p class="text-[11px] text-on-surface-variant font-mono" id="batch-progress-counter">1 / 10 Sheets Graded</p>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: STORED SCRIPT PHOTOS GALLERY ================= -->
+  <div id="modal-scanned-gallery" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 border border-outline-variant/30 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant/20">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-2xl">photo_library</span>
+          <div>
+            <h3 class="font-bold text-base text-on-surface">Stored Script Photos & Visual Scorecards</h3>
+            <p class="text-xs text-on-surface-variant font-mono" id="gallery-subtitle">0 Scanned Student Sheets</p>
+          </div>
+        </div>
+        <button id="btn-close-gallery-modal" class="p-1 text-on-surface-variant hover:text-on-surface rounded-lg">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="gallery-grid-container" class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-1">
+        <!-- Dynamically rendered student photo cards -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: FULLSCREEN SCRIPT PHOTO PREVIEW ================= -->
+  <div id="modal-image-preview" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="relative max-w-3xl w-full max-h-[90vh] flex flex-col items-center">
+      <button id="btn-close-image-preview" class="absolute -top-12 right-0 text-white hover:text-accent-red p-2 font-mono flex items-center gap-1">
+        <span class="material-symbols-outlined text-2xl">close</span>
+        <span class="text-xs">Close</span>
+      </button>
+      <img id="preview-enlarged-img" src="" alt="Enlarged Sheet" class="max-h-[80vh] w-auto object-contain rounded-xl border border-white/20 shadow-2xl bg-black"/>
+      <div class="mt-3 text-center text-white font-mono text-xs" id="preview-image-title">Roll #101 - Score: 24/25 (96%)</div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INSTANT DELETE CONFIRMATION ================= -->
+  <div id="modal-delete-confirm" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-outline-variant/30 text-center animate-in fade-in zoom-in duration-200">
+      <div class="w-14 h-14 rounded-full bg-accent-red-bg text-accent-red flex items-center justify-center mx-auto">
+        <span class="material-symbols-outlined text-3xl">delete_forever</span>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-on-surface">Delete This Project Permanently?</h3>
+        <p class="text-xs text-on-surface-variant leading-relaxed mt-1">
+          This will instantly delete this batch, all student scorecards, CSV files, and stored script photos. This action cannot be undone.
+        </p>
+      </div>
+
+      <div class="pt-3 flex justify-center gap-3">
+        <button id="btn-cancel-delete" class="px-4 py-2 rounded-xl border border-outline-variant text-on-surface font-mono text-xs font-bold hover:bg-surface-container-low transition-colors">
+          Cancel
+        </button>
+        <button id="btn-confirm-delete-action" class="px-5 py-2.5 rounded-xl bg-accent-red text-white font-mono text-xs font-bold hover:bg-red-700 transition-colors shadow-md">
+          Yes, Delete Instantly
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar for Mobile -->
+  <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-2 bg-white border-t border-outline-variant/40 z-40 shadow-lg md:hidden">
+    <button id="nav-btn-dash" class="flex flex-col items-center justify-center text-primary font-mono text-[11px]">
+      <span class="material-symbols-outlined text-[22px]">dashboard</span>
+      <span>Dashboard</span>
+    </button>
+    <button id="nav-btn-setup" class="flex flex-col items-center justify-center text-on-surface-variant font-mono text-[11px]">
+      <span class="material-symbols-outlined text-[22px]">add_circle</span>
+      <span>New Batch</span>
+    </button>
+    <button id="nav-btn-scanner" class="flex flex-col items-center justify-center text-on-surface-variant font-mono text-[11px]">
+      <span class="material-symbols-outlined text-[22px]">photo_camera</span>
+      <span>Scanner</span>
+    </button>
+    <button id="nav-btn-results" class="flex flex-col items-center justify-center text-on-surface-variant font-mono text-[11px]">
+      <span class="material-symbols-outlined text-[22px]">analytics</span>
+      <span>Reports</span>
+    </button>
+  </nav>
+
+  <!-- Server Connection Settings Modal -->
+  <div id="modal-server-settings" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-outline-variant/30 animate-in fade-in zoom-in duration-200">
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant/20">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-2xl">sensors</span>
+          <h3 class="font-bold text-base text-on-surface">Server Connection Settings</h3>
+        </div>
+        <button id="btn-close-server-modal" class="p-1 text-on-surface-variant hover:text-on-surface rounded-lg">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <p class="text-xs text-on-surface-variant leading-relaxed">
+        Configure the IP address and port of your PC backend server (optional: OMR Manager also grades 100% offline standalone on mobile).
+      </p>
+
+      <div>
+        <label class="block text-xs font-mono font-bold text-on-surface mb-1">Backend Server URL</label>
+        <input type="text" id="input-server-url" value="http://192.168.0.100:8000" placeholder="http://192.168.0.100:8000" class="w-full px-3 py-2.5 rounded-lg border border-outline-variant text-xs font-mono bg-surface text-on-surface"/>
+      </div>
+
+      <div class="p-3 rounded-lg bg-surface-container-low text-[11px] font-mono space-y-1 text-on-surface-variant">
+        <div><b>Tips:</b></div>
+        <div>• OMR Manager has a built-in offline engine that works anywhere without a PC.</div>
+        <div>• If connected to same Wi-Fi, you can also connect to your PC's engine.</div>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button id="btn-test-server-conn" class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface font-mono text-xs font-semibold hover:bg-surface-container-low transition-colors flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">network_check</span>
+          <span>Test Ping</span>
+        </button>
+        <button id="btn-save-server-url" class="px-5 py-2.5 rounded-lg bg-primary text-white font-mono text-xs font-bold hover:bg-primary-container transition-colors shadow-md">
+          Save & Connect
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Offline OMR Engine & Frontend Application Logic -->
+  <script src="omr_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

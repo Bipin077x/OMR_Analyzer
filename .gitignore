@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+**/local.properties
+*.jks
+*.keystore
+*.pem
+*.p12
+
+# Android and Gradle build output
+.gradle/
+**/build/
+**/.cxx/
+
+# Flutter and Dart generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OMR QuickGrader - New Session</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-fixed": "#e2dfff",
+                      "primary-container": "#4f46e5",
+                      "inverse-surface": "#213145",
+                      "secondary-fixed": "#85f8c4",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary-fixed": "#ffddb8",
+                      "outline": "#777587",
+                      "on-tertiary-fixed": "#2a1700",
+                      "surface-tint": "#4d44e3",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "on-surface-variant": "#464555",
+                      "on-primary-fixed-variant": "#3323cc",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "primary-fixed-dim": "#c3c0ff",
+                      "surface-container-highest": "#d3e4fe",
+                      "inverse-primary": "#c3c0ff",
+                      "inverse-on-surface": "#eaf1ff",
+                      "tertiary": "#684000",
+                      "surface": "#f8f9ff",
+                      "secondary-fixed-dim": "#68dba9",
+                      "error": "#ba1a1a",
+                      "error-container": "#ffdad6",
+                      "on-secondary-container": "#00714e",
+                      "on-secondary-fixed": "#002114",
+                      "on-surface": "#0b1c30",
+                      "surface-dim": "#cbdbf5",
+                      "on-primary-fixed": "#0f0069",
+                      "outline-variant": "#c7c4d8",
+                      "on-tertiary": "#ffffff",
+                      "secondary": "#006c4a",
+                      "on-background": "#0b1c30",
+                      "surface-variant": "#d3e4fe",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed-variant": "#005137",
+                      "on-error-container": "#93000a",
+                      "surface-container-high": "#dce9ff",
+                      "secondary-container": "#82f5c1",
+                      "background": "#f8f9ff",
+                      "surface-container-low": "#eff4ff",
+                      "on-primary-container": "#dad7ff",
+                      "on-primary": "#ffffff",
+                      "surface-container": "#e5eeff",
+                      "tertiary-container": "#885500",
+                      "surface-bright": "#f8f9ff",
+                      "on-tertiary-container": "#ffd4a4",
+                      "on-secondary": "#ffffff",
+                      "primary": "#3525cd"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "lg": "24px",
+                      "xl": "32px",
+                      "container-margin": "20px",
+                      "sm": "8px",
+                      "md": "16px",
+                      "base": "4px",
+                      "xs": "4px",
+                      "touch-target-min": "48px"
+              },
+              "fontFamily": {
+                      "body-lg": ["Hanken Grotesk"],
+                      "body-md": ["Hanken Grotesk"],
+                      "label-sm": ["JetBrains Mono"],
+                      "label-md": ["JetBrains Mono"],
+                      "headline-md": ["Hanken Grotesk"],
+                      "display-lg": ["Hanken Grotesk"],
+                      "display-lg-mobile": ["Hanken Grotesk"],
+                      "headline-sm": ["Hanken Grotesk"]
+              },
+              "fontSize": {
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "display-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky shadow-sm bg-surface dark:bg-on-background z-50">
+<div class="flex items-center justify-between px-container-margin h-touch-target-min w-full">
+<button class="text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors active:scale-95 transition-transform duration-150 p-2 -ml-2 rounded-full flex items-center justify-center" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm-mobile md:text-headline-sm text-primary dark:text-primary-fixed font-bold tracking-tight">
+                OMR QuickGrader
+            </h1>
+<button class="text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors active:scale-95 transition-transform duration-150 p-2 -mr-2 rounded-full flex items-center justify-center" type="button">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-container-margin py-lg flex flex-col">
+<!-- Header Section -->
+<div class="mb-xl">
+<div class="inline-flex items-center gap-2 mb-sm text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">adjust</span>
+<span>Step 1 of 3</span>
+</div>
+<h2 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-surface mb-2">New Grading Session</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Define the parameters for this batch of OMR sheets before initiating the scan sequence.</p>
+</div>
+<!-- Form Card (Level 1 Elevation) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.05)] p-md mb-auto border border-outline-variant/30">
+<form action="#" class="flex flex-col gap-lg" method="POST">
+<!-- Input Group -->
+<div class="flex flex-col gap-sm">
+<label class="font-label-md text-label-md text-on-surface" for="batch_name">Test Name / Batch</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">folder</span>
+</div>
+<input class="block w-full pl-10 pr-3 py-3 h-touch-target-min border-outline-variant rounded-lg focus:ring-primary focus:border-primary bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder-on-surface-variant/60" id="batch_name" name="batch_name" placeholder="e.g., Class 10 Physics Midterm" required="" type="text"/>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Used to identify this batch in your reports.</p>
+</div>
+<!-- Secondary Config (Example) -->
+<div class="flex flex-col gap-sm">
+<label class="font-label-md text-label-md text-on-surface">Answer Key Template</label>
+<button class="w-full flex items-center justify-between px-md h-touch-target-min border border-outline-variant border-dashed rounded-lg text-primary hover:bg-surface-container-low transition-colors active:scale-[0.98]" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-body-md text-body-md font-medium">Select Key Template</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</button>
+</div>
+</form>
+</div>
+<!-- Action Area -->
+<div class="mt-xl pt-lg">
+<button class="w-full bg-primary text-on-primary h-touch-target-min rounded-full flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-[0_4px_12px_rgba(79,70,229,0.2)] font-headline-sm text-headline-sm" type="button">
+<span>Start New Marking</span>
+<span class="material-symbols-outlined">arrow_right_alt</span>
+</button>
+</div>
+</main>
+<!-- BottomNavBar (Suppressed due to transactional/linear intent) -->
+</body></html>
